@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Review Mode</title>
+  <style>
+    body { font-family: sans-serif; background: #f9fafb; color: #222; margin: 0; padding: 2rem; }
+    .container { max-width: 900px; margin: 0 auto; }
+    h1 { font-size: 2rem; margin-bottom: 1.5rem; }
+    .section { margin-bottom: 2.5rem; }
+    .qcard { background: #fff; border-radius: 10px; box-shadow: 0 1px 8px #0001; margin-bottom: 2rem; padding: 1.25rem 2rem; border: 1px solid #e5e7eb; }
+    .qcard-16 { font-size: 1rem; background: #f8fafc; border: 1px solid #e0e7ef; padding: 1.25rem 1.5rem; margin-bottom: 2.5rem; }
+    .qtitle { font-weight: 600; margin-bottom: 0.75rem; font-size: 1.08rem; }
+    .unit-label { font-size: 1.15rem; font-weight: 700; margin: 2.5rem 0 1rem 0; color: #2563eb; display: flex; align-items: center; justify-content: space-between; cursor: pointer; }
+    .chevron { display: inline-block; transition: transform 0.2s; width: 1.2em; height: 1.2em; vertical-align: middle; }
+    .chevron.open { transform: rotate(180deg); }
+    .para { margin-bottom: 1.1em; padding: 0.7em 1em; background: #f1f5f9; border-radius: 6px; border-left: 4px solid #60a5fa; }
+    .para-title { font-weight: 500; color: #2563eb; margin-bottom: 0.3em; font-size: 0.98em; }
+    .unit-content { display: none; }
+    .unit-content.open { display: block; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Review Mode</h1>
+    <div class="section">
+      <h2>Two Mark Questions</h2>
+      <div id="two-mark-list"></div>
+    </div>
+    <div class="section">
+      <h2>Sixteen Mark Questions</h2>
+      <div id="sixteen-mark-list"></div>
+    </div>
+  </div>
+  <script>
+    const twoMark = JSON.parse(localStorage.getItem('review_two_mark') || '[]');
+    const sixteenMark = JSON.parse(localStorage.getItem('review_sixteen_mark') || '[]');
+    // Render 2-marks
+    const twoMarkList = document.getElementById('two-mark-list');
+    twoMark.forEach((q, i) => {
+      const div = document.createElement('div');
+      div.className = 'qcard';
+      div.innerHTML = `<div class="qtitle">Q${i+1}: ${q.question}</div><div>${q.answer}</div>`;
+      twoMarkList.appendChild(div);
+    });
+    // Render 16-marks by unit with dropdowns
+    const sixteenMarkList = document.getElementById('sixteen-mark-list');
+    const paraTitles = ['Definition', 'Explanation', 'Explanation', 'Explanation', 'Summary'];
+    sixteenMark.forEach((unit, unitIdx) => {
+      const unitDiv = document.createElement('div');
+      unitDiv.style.marginBottom = '2.5rem';
+      // Dropdown header
+      const label = document.createElement('div');
+      label.className = 'unit-label';
+      label.innerHTML = `Unit ${unitIdx+1} <span class="chevron">&#9660;</span>`;
+      unitDiv.appendChild(label);
+      // Dropdown content
+      const content = document.createElement('div');
+      content.className = 'unit-content';
+      if (unitIdx === 0) content.classList.add('open'); // Open first by default
+      unit.forEach((q, i) => {
+        const qDiv = document.createElement('div');
+        qDiv.className = 'qcard qcard-16';
+        let paras = (q.answer || '').split(/\n\s*\n/);
+        if (paras.length < 2) paras = (q.answer || '').split(/\n/);
+        if (paras.length < 2) paras = (q.answer || '').split(/\d+\./).filter(Boolean);
+        qDiv.innerHTML = `<div class="qtitle">Q${i+1}: ${q.question}</div>` +
+          paras.map((p, idx) =>
+            `<div class="para">
+              <div class="para-title">${paraTitles[idx] || 'Point'}</div>
+              <div>${p.trim()}</div>
+            </div>`
+          ).join('');
+        content.appendChild(qDiv);
+      });
+      unitDiv.appendChild(content);
+      // Dropdown logic
+      label.addEventListener('click', () => {
+        const isOpen = content.classList.toggle('open');
+        label.querySelector('.chevron').classList.toggle('open', isOpen);
+      });
+      sixteenMarkList.appendChild(unitDiv);
+    });
+  </script>
+</body>
+</html> 
